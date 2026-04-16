@@ -1,0 +1,54 @@
+#pragma once
+#include <cmath>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+// Structure pour stocker la position du robot
+struct Position {
+    double x;        // Position X en mètres
+    double y;        // Position Y en mètres
+    double theta;    // Angle en radians
+};
+
+class Odometry {
+private:
+    // Paramètres du robot (WIFIBOT)
+    static constexpr double WHEEL_DIAMETER = 0.14;      // Diamètre roue en mètres (14 cm)
+    static constexpr double WHEEL_BASE = 0.275;         // Entraxe en mètres (27.5 cm)
+    static constexpr int TICKS_PER_REVOLUTION = 2000;   // Résolution encodeur
+    
+    // Calcul de la distance par tick
+    static constexpr double METERS_PER_TICK = (M_PI * WHEEL_DIAMETER) / TICKS_PER_REVOLUTION;
+    
+    // Position actuelle
+    Position m_position;
+    
+    // Dernières valeurs d'encodeurs
+    long m_last_left_ticks;
+    long m_last_right_ticks;
+    
+    // Flag d'initialisation
+    bool m_initialized;
+
+public:
+    Odometry();
+    
+    // Mettre à jour l'odométrie avec les nouvelles valeurs d'encodeurs
+    void update(long left_ticks, long right_ticks);
+    
+    // Réinitialiser la position
+    void reset();
+    void reset(double x, double y, double theta);
+    
+    // Accesseurs
+    Position get_position() const;
+    double get_x() const { return m_position.x; }
+    double get_y() const { return m_position.y; }
+    double get_theta() const { return m_position.theta; }
+    double get_theta_degrees() const { return m_position.theta * 180.0 / M_PI; }
+    
+    // Normaliser l'angle entre -PI et +PI
+    static double normalize_angle(double angle);
+};
